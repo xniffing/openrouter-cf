@@ -1,0 +1,36 @@
+{
+  "name": "invoice-parser-worker",
+  "version": "1.0.0",
+  "description": "AI-powered invoice parsing using Cloudflare Workers and OpenRouter API (Gemini Vision)",
+  "main": "src/index.js",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "deploy:staging": "wrangler deploy --env staging",
+    "tail": "wrangler tail",
+    "test": "node tests/test-local.js",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "wrangler d1 migrations apply invoice-db --remote",
+    "db:migrate:local": "wrangler d1 migrations apply invoice-db --local",
+    "db:studio": "drizzle-kit studio"
+  },
+  "keywords": [
+    "cloudflare-workers",
+    "invoice-parser",
+    "ocr",
+    "ai",
+    "openrouter",
+    "gemini",
+    "n8n"
+  ],
+  "author": "David",
+  "license": "MIT",
+  "dependencies": {
+    "drizzle-orm": "^0.36.4"
+  },
+  "devDependencies": {
+    "wrangler": "^4.54.0",
+    "drizzle-kit": "^0.30.0"
+  }
+}

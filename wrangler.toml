@@ -1,0 +1,84 @@
+# Invoice Parser Worker Configuration
+# https://developers.cloudflare.com/workers/wrangler/configuration/
+
+name = "invoice-parser"
+main = "src/index.js"
+compatibility_date = "2024-09-23"
+compatibility_flags = ["nodejs_compat"]
+
+# OpenRouter API Key (set via: wrangler secret put OPENROUTER_API_KEY)
+# Uses google/gemini-2.0-flash-exp:free for vision-based invoice parsing
+
+# D1 Database binding
+[[d1_databases]]
+binding = "DB"
+database_name = "invoice-db"
+database_id = "0ec1e8c4-8cd1-414d-97e5-1c4b5abce2fc"
+migrations_dir = "database/migrations"
+
+# Environment variables (non-sensitive)
+[vars]
+ENVIRONMENT = "production"
+
+# Development settings
+[dev]
+port = 8787
+local_protocol = "http"
+
+# Production environment
+[env.production]
+name = "invoice-parser"
+routes = [
+  { pattern = "invoice-parser.yourdomain.com", custom_domain = true }
+]
+
+# Staging environment  
+[env.staging]
+name = "invoice-parser-staging"
+
+# ============================================
+# DEPLOYMENT INSTRUCTIONS
+# ============================================
+#
+# 1. Install Wrangler CLI:
+#    npm install -g wrangler
+#
+# 2. Login to Cloudflare:
+#    wrangler login
+#
+# 3. Set your API key as a secret (REQUIRED):
+#    wrangler secret put API_KEY
+#    (Enter a strong random string when prompted)
+#
+# 4. Deploy to production:
+#    wrangler deploy
+#
+# 5. Deploy to staging:
+#    wrangler deploy --env staging
+#
+# 6. Test locally:
+#    wrangler dev
+#
+# ============================================
+# USAGE EXAMPLES
+# ============================================
+#
+# Parse invoice with base64 image:
+# curl -X POST https://invoice-parser.YOUR_SUBDOMAIN.workers.dev/parse \
+#   -H "Authorization: Bearer YOUR_API_KEY" \
+#   -H "Content-Type: application/json" \
+#   -d '{"image_base64": "...", "mime_type": "image/jpeg"}'
+#
+# Parse invoice from URL:
+# curl -X POST https://invoice-parser.YOUR_SUBDOMAIN.workers.dev/parse \
+#   -H "Authorization: Bearer YOUR_API_KEY" \
+#   -H "Content-Type: application/json" \
+#   -d '{"image_url": "https://example.com/invoice.jpg"}'
+#
+# Parse with file upload:
+# curl -X POST https://invoice-parser.YOUR_SUBDOMAIN.workers.dev/parse \
+#   -H "Authorization: Bearer YOUR_API_KEY" \
+#   -F "file=@invoice.jpg"
+#
+# Health check:
+# curl https://invoice-parser.YOUR_SUBDOMAIN.workers.dev/health
