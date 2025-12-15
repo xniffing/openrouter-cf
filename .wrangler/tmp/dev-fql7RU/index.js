@@ -1129,7 +1129,7 @@ async function parseInvoice(env2, imageBase64, mimeType = "image/jpeg") {
       let jsonContent = jsonMatch[0];
       try {
         parsedData = JSON.parse(jsonContent);
-      } catch (parseErr) {
+      } catch {
         jsonContent = jsonContent.replace(/,\s*"[^"]*"?\s*:?\s*"?[^"]*$/, "");
         jsonContent = jsonContent.replace(/,\s*\{[^}]*$/, "");
         jsonContent = jsonContent.replace(/,\s*\[[^\]]*$/, "");
@@ -1307,7 +1307,7 @@ async function handleParseRequest(request, env2) {
 }
 __name(handleParseRequest, "handleParseRequest");
 var src_default = {
-  async fetch(request, env2, ctx) {
+  async fetch(request, env2, _ctx) {
     const url = new URL(request.url);
     const path = url.pathname;
     if (request.method === "OPTIONS") {

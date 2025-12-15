@@ -238,7 +238,7 @@ async function parseInvoice(env, imageBase64, mimeType = 'image/jpeg') {
       // Try to parse, if it fails try to fix truncated JSON
       try {
         parsedData = JSON.parse(jsonContent);
-      } catch (parseErr) {
+      } catch {
         // Try to fix truncated JSON by closing open structures
         // Remove incomplete last property/value
         jsonContent = jsonContent.replace(/,\s*"[^"]*"?\s*:?\s*"?[^"]*$/, '');
@@ -448,7 +448,7 @@ async function handleParseRequest(request, env) {
  * Main request handler
  */
 export default {
-  async fetch(request, env, ctx) {
+  async fetch(request, env, _ctx) {
     const url = new URL(request.url);
     const path = url.pathname;
     
