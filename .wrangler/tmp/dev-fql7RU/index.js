@@ -1090,7 +1090,7 @@ async function parseInvoice(env2, imageBase64, mimeType = "image/jpeg") {
       "Content-Type": "application/json"
     },
     body: JSON.stringify({
-      model: "google/gemini-2.0-flash-exp:free",
+      model: "google/gemini-2.5-flash-lite",
       messages: [
         {
           role: "user",

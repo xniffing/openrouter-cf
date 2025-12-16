@@ -8,6 +8,9 @@ CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 CREATE TABLE IF NOT EXISTS parsed_invoices (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     
+    -- Organization identifier (required, from webhook query parameter)
+    organization_id VARCHAR(100) NOT NULL,
+    
     -- Invoice identification
     invoice_number VARCHAR(100),
     invoice_series VARCHAR(50),
@@ -78,6 +81,7 @@ CREATE TABLE IF NOT EXISTS parsed_invoices (
 );
 
 -- Indexes for common queries
+CREATE INDEX idx_invoices_organization_id ON parsed_invoices(organization_id);
 CREATE INDEX idx_invoices_invoice_number ON parsed_invoices(invoice_number);
 CREATE INDEX idx_invoices_invoice_date ON parsed_invoices(invoice_date);
 CREATE INDEX idx_invoices_vendor_vat ON parsed_invoices(vendor_vat);
@@ -109,6 +113,7 @@ CREATE TRIGGER update_parsed_invoices_updated_at
 CREATE OR REPLACE VIEW invoices_pending_review AS
 SELECT 
     id,
+    organization_id,
     invoice_number,
     vendor_name,
     vendor_vat,

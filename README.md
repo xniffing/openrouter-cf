@@ -8,7 +8,7 @@ AI-powered invoice parsing system using **n8n** for workflow orchestration and *
 ┌─────────────────┐     ┌──────────────────┐     ┌─────────────────────────────┐
 │  Invoice Input  │────▶│   n8n Workflow   │────▶│  Cloudflare Worker          │
 │                 │     │                  │     │  + OpenRouter API           │
-│  • Webhook      │     │  • Route by type │     │  (Gemini 2.0 Flash)         │
+│  • Webhook      │     │  • Route by type │     │  (Gemini 2.5 Flash)         │
 │  • Email (IMAP) │     │  • Call Worker   │     │                             │
 │  • File Watch   │     │  • Validate      │     │  • Image/PDF Analysis       │
 └─────────────────┘     │  • Transform     │     │  • Text Extraction          │

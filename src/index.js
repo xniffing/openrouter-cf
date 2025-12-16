@@ -179,7 +179,7 @@ async function parseInvoice(env, imageBase64, mimeType = 'image/jpeg') {
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      model: 'google/gemini-2.0-flash-exp:free',
+      model: 'google/gemini-2.5-flash-lite',
       messages: [
         {
           role: 'user',
@@ -290,7 +290,7 @@ async function saveInvoiceToDatabase(env, data, metadata) {
   
   await env.DB.prepare(`
     INSERT INTO parsed_invoices (
-      id, invoice_number, invoice_series, invoice_type,
+      id, organization_id, invoice_number, invoice_series, invoice_type,
       invoice_date, due_date,
       vendor_name, vendor_vat, vendor_address, vendor_email, vendor_phone,
       customer_name, customer_vat, customer_address,
@@ -303,7 +303,7 @@ async function saveInvoiceToDatabase(env, data, metadata) {
       model_used, processing_time_ms,
       processed_at, created_at, updated_at
     ) VALUES (
-      ?, ?, ?, ?,
+      ?, ?, ?, ?, ?,
       ?, ?,
       ?, ?, ?, ?, ?,
       ?, ?, ?,
@@ -318,6 +318,7 @@ async function saveInvoiceToDatabase(env, data, metadata) {
     )
   `).bind(
     id,
+    metadata.organization_id,
     invoice.invoice?.number || null,
     invoice.invoice?.series || null,
     invoice.invoice?.type || 'invoice',
@@ -365,6 +366,17 @@ async function saveInvoiceToDatabase(env, data, metadata) {
  * Handle invoice parsing request
  */
 async function handleParseRequest(request, env) {
+  // Extract and validate organization_id from query parameters
+  const url = new URL(request.url);
+  const organizationId = url.searchParams.get('organization_id');
+  
+  if (!organizationId) {
+    return Response.json({
+      success: false,
+      error: 'Missing required query parameter: organization_id'
+    }, { status: 400, headers: corsHeaders });
+  }
+  
   const contentType = request.headers.get('Content-Type') || '';
   let imageBase64, mimeType, sourceFilename = null;
   
@@ -421,6 +433,7 @@ async function handleParseRequest(request, env) {
   if (result.success && result.data) {
     try {
       invoiceId = await saveInvoiceToDatabase(env, result.data, {
+        organization_id: organizationId,
         model: result.model,
         processing_time_ms: result.processing_time_ms,
         source_type: 'api',

@@ -14,6 +14,9 @@ export const parsedInvoices = sqliteTable('parsed_invoices', {
   // Primary key - using TEXT for UUID
   id: text('id').primaryKey().$defaultFn(() => crypto.randomUUID()),
   
+  // Organization identifier (required, from webhook query parameter)
+  organizationId: text('organization_id').notNull(),
+  
   // Invoice identification
   invoiceNumber: text('invoice_number'),
   invoiceSeries: text('invoice_series'),
@@ -83,6 +86,7 @@ export const parsedInvoices = sqliteTable('parsed_invoices', {
   updatedAt: integer('updated_at').$defaultFn(() => Date.now()),
 }, (table) => ({
   // Indexes for common queries
+  organizationIdIdx: index('idx_invoices_organization_id').on(table.organizationId),
   invoiceNumberIdx: index('idx_invoices_invoice_number').on(table.invoiceNumber),
   invoiceDateIdx: index('idx_invoices_invoice_date').on(table.invoiceDate),
   vendorVatIdx: index('idx_invoices_vendor_vat').on(table.vendorVat),
